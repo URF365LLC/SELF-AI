@@ -1,6 +1,6 @@
 {
   "name": "agentic-flow",
-  "version": "2.0.1-alpha.32",
+  "version": "2.0.1-alpha.49",
   "description": "Production-ready AI agent orchestration platform with 66 specialized agents, 213 MCP tools, ReasoningBank learning memory, and autonomous multi-agent swarms. Built by @ruvnet with Claude Agent SDK, neural networks, memory persistence, GitHub integration, and distributed consensus protocols.",
   "type": "module",
   "main": "dist/index.js",
@@ -19,7 +19,8 @@
     "./reasoningbank/wasm-adapter": "./dist/reasoningbank/wasm-adapter.js",
     "./router": "./dist/router/index.js",
     "./agent-booster": "./dist/agent-booster/index.js",
-    "./transport/quic": "./dist/transport/quic.js"
+    "./transport/quic": "./dist/transport/quic.js",
+    "./embeddings": "./dist/embeddings/index.js"
   },
   "scripts": {
     "postinstall": "node scripts/postinstall.js || true",
@@ -51,6 +52,7 @@
     "claude-code": "node dist/cli/claude-code-wrapper.js",
     "example:goal-planner": "tsx src/examples/use-goal-planner.ts",
     "example:multi-agent": "tsx src/examples/multi-agent-orchestration.ts",
+    "example:embedding-geometry": "tsx src/examples/embedding-geometry.ts",
     "proxy": "node dist/proxy/anthropic-to-openrouter.js",
     "proxy:dev": "tsx src/proxy/anthropic-to-openrouter.ts",
     "proxy:quic": "node dist/proxy/quic-proxy.js",
@@ -155,10 +157,11 @@
     "dotenv": "^16.4.5",
     "express": "^5.1.0",
     "fastmcp": "^3.19.0",
+    "glob": "^13.0.0",
     "gun": "^0.2020.1241",
     "http-proxy-middleware": "^3.0.5",
     "onnxruntime-node": "^1.23.2",
-    "ruvector": "^0.1.69",
+    "ruvector": "^0.1.85",
     "ruvector-onnx-embeddings-wasm": "^0.1.2",
     "tiktoken": "^1.0.22",
     "ulid": "^3.0.1",

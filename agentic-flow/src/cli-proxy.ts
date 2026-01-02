@@ -68,7 +68,7 @@ class AgenticFlowCLI {
     }
 
     // If no mode and no agent specified, show help
-    if (!options.agent && options.mode !== 'list' && !['config', 'agent-manager', 'mcp-manager', 'proxy', 'quic', 'claude-code', 'mcp', 'reasoningbank', 'federation'].includes(options.mode)) {
+    if (!options.agent && options.mode !== 'list' && !['config', 'agent-manager', 'mcp-manager', 'proxy', 'quic', 'claude-code', 'mcp', 'reasoningbank', 'federation', 'hooks', 'workers', 'embeddings'].includes(options.mode)) {
       this.printHelp();
       process.exit(0);
     }
@@ -184,6 +184,65 @@ class AgenticFlowCLI {
       // Handle Federation commands
       const federationArgs = process.argv.slice(3); // Skip 'node', 'cli-proxy.js', 'federation'
       await handleFederationCommand(federationArgs);
+      process.exit(0);
+    }
+
+    if (options.mode === 'hooks') {
+      // Handle Hooks commands (intelligence, init, pre-edit, post-edit, etc.)
+      const { spawn } = await import('child_process');
+      const { resolve, dirname } = await import('path');
+      const { fileURLToPath } = await import('url');
+
+      const __filename = fileURLToPath(import.meta.url);
+      const __dirname = dirname(__filename);
+      const hooksPath = resolve(__dirname, './cli/commands/hooks.js');
+
+      // Pass all args after 'hooks' to hooks command
+      const hooksArgs = process.argv.slice(3);
+
+      const proc = spawn('node', [hooksPath, ...hooksArgs], {
+        stdio: 'inherit'
+      });
+
+      proc.on('exit', (code) => {
+        process.exit(code || 0);
+      });
+
+      process.on('SIGINT', () => proc.kill('SIGINT'));
+      process.on('SIGTERM', () => proc.kill('SIGTERM'));
+      return;
+    }
+
+    if (options.mode === 'workers') {
+      // Handle Workers commands (status, cleanup, dispatch-prompt, etc.)
+      const { spawn } = await import('child_process');
+      const { resolve, dirname } = await import('path');
+      const { fileURLToPath } = await import('url');
+
+      const __filename = fileURLToPath(import.meta.url);
+      const __dirname = dirname(__filename);
+      const workersPath = resolve(__dirname, './cli/commands/workers.js');
+
+      // Pass all args after 'workers' to workers command
+      const workersArgs = process.argv.slice(3);
+
+      const proc = spawn('node', [workersPath, ...workersArgs], {
+        stdio: 'inherit'
+      });
+
+      proc.on('exit', (code) => {
+        process.exit(code || 0);
+      });
+
+      process.on('SIGINT', () => proc.kill('SIGINT'));
+      process.on('SIGTERM', () => proc.kill('SIGTERM'));
+      return;
+    }
+
+    if (options.mode === 'embeddings') {
+      // Handle Embeddings commands (init, download, list, benchmark, status)
+      const { handleEmbeddingsCommand } = await import('./cli/commands/embeddings.js');
+      await handleEmbeddingsCommand(process.argv.slice(3));
       process.exit(0);
     }
 
@@ -1110,6 +1169,15 @@ FEDERATION COMMANDS:
 
   Federation enables ephemeral agents (5s-15min lifetime) with persistent memory.
   Hub stores memories permanently; agents access past learnings from dead agents.
+
+EMBEDDINGS COMMANDS:
+  npx agentic-flow embeddings init       Download and initialize embeddings (default: all-MiniLM-L6-v2)
+  npx agentic-flow embeddings download   Download a specific model
+  npx agentic-flow embeddings list       List available embedding models
+  npx agentic-flow embeddings benchmark  Run embedding performance benchmarks
+  npx agentic-flow embeddings status     Show embeddings system status
+
+  Optimized ONNX embeddings with LRU cache, SIMD operations, and 150x faster search.
 
 OPTIONS:
   --task, -t <task>           Task description for agent mode
